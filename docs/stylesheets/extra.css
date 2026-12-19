@@ -1,0 +1,8 @@
+.md-typeset .grid.cards > ul > li > a,
+.md-typeset .grid.cards > ul > li > a:visited,
+.md-typeset .grid.cards > ul > li > a:hover,
+.md-typeset .grid.cards > ul > li > a:focus,
+.md-typeset .grid.cards > ul > li > a:active {
+  color: var(--md-typeset-color);
+  text-decoration: none;
+}
