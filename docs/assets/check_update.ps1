@@ -4,7 +4,7 @@
 $GITHUB_REPO = "ApexResearchCentre/ArcMinecraft"
 $TIMEOUT_SEC = 8
 $CUSTOM_URL  = "https://mc.arc.ac.cn/download"
-$TEST_MODE   = $true
+$TEST_MODE   = $false
 
 # Amber CRT visual settings. The 30-frame loop runs at 10 FPS (3 seconds).
 # 琥珀色 CRT 視覺動畫設定與執行期狀態變數
