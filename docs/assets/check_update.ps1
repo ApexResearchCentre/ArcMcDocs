@@ -44,12 +44,20 @@ $I18N = @{
     zh_CN = @{
         Hint         = "↑/↓ 选择   Enter 确认   Esc 跳过"
         ImportTitle  = "首次启动：是否从旧整合包导入设置？"
-        ImportSub    = "将复制 options.txt 与光影设置（Iris / OptiFine）"
+        ImportSub    = "将复制游戏设置、光影设置与存档"
         SkipImport   = "跳过，不导入"
         ShaderTag    = "光影设置"
+        SavesTag     = "存档"
         ImportDone   = "导入完成："
         ImportNone   = "所选文件夹中未找到可导入的设置文件。"
         ShaderCount  = "shaderpacks\*.txt（共 {0} 个光影设置）"
+        SavesCount   = "存档（共 {0} 项）"
+        DeleteTitle  = "迁移完成：是否将旧整合包移至回收站？"
+        DeleteSub    = "旧整合包将可从回收站还原"
+        DeleteYes    = "移至回收站"
+        DeleteNo     = "保留旧整合包"
+        DeleteDone   = "旧整合包已移至回收站。"
+        DeleteFailed = "无法将旧整合包移至回收站：{0}"
         UpdateTitle  = "发现新版本！"
         UpdateVer    = "最新版本：{0}"
         UpdateTime   = "发布时间：{0}"
@@ -60,12 +68,20 @@ $I18N = @{
     zh_TW = @{
         Hint         = "↑/↓ 選擇   Enter 確認   Esc 跳過"
         ImportTitle  = "首次啟動：是否從舊整合包匯入設定？"
-        ImportSub    = "將複製 options.txt 與光影設定（Iris / OptiFine）"
+        ImportSub    = "將複製遊戲設定、光影設定與存檔"
         SkipImport   = "跳過，不匯入"
         ShaderTag    = "光影設定"
+        SavesTag     = "存檔"
         ImportDone   = "匯入完成："
         ImportNone   = "所選資料夾中未找到可匯入的設定檔。"
         ShaderCount  = "shaderpacks\*.txt（共 {0} 個光影設定）"
+        SavesCount   = "存檔（共 {0} 項）"
+        DeleteTitle  = "遷移完成：是否將舊整合包移至回收筒？"
+        DeleteSub    = "舊整合包之後仍可從回收筒還原"
+        DeleteYes    = "移至回收筒"
+        DeleteNo     = "保留舊整合包"
+        DeleteDone   = "舊整合包已移至回收筒。"
+        DeleteFailed = "無法將舊整合包移至回收筒：{0}"
         UpdateTitle  = "發現新版本！"
         UpdateVer    = "最新版本：{0}"
         UpdateTime   = "發佈時間：{0}"
@@ -76,12 +92,20 @@ $I18N = @{
     en = @{
         Hint         = "Up/Down Select   Enter Confirm   Esc Skip"
         ImportTitle  = "First Launch: Import settings from an old modpack?"
-        ImportSub    = "Copies options.txt and shader configs (Iris / OptiFine)"
+        ImportSub    = "Copies game settings, shader settings, and saves"
         SkipImport   = "Skip import"
         ShaderTag    = "Shaders"
+        SavesTag     = "Saves"
         ImportDone   = "Imported:"
         ImportNone   = "No settings files found in the selected folder."
         ShaderCount  = "shaderpacks\*.txt ({0} shader configs)"
+        SavesCount   = "Saves ({0} items)"
+        DeleteTitle  = "Migration complete: Move the old modpack to the Recycle Bin?"
+        DeleteSub    = "The old modpack can be restored from the Recycle Bin"
+        DeleteYes    = "Move to Recycle Bin"
+        DeleteNo     = "Keep old modpack"
+        DeleteDone   = "The old modpack was moved to the Recycle Bin."
+        DeleteFailed = "Could not move the old modpack to the Recycle Bin: {0}"
         UpdateTitle  = "New Version Available!"
         UpdateVer    = "Latest Version: {0}"
         UpdateTime   = "Published At:   {0}"
@@ -985,8 +1009,6 @@ if ($hasLastRun) {
 
 # 首次啟動：提示選擇舊整合包並匯入設定檔
 if (-not $hasLastRun) {
-    [DateTimeOffset]::UtcNow.ToString("o") | Set-Content $LAST_RUN_FILE -Encoding UTF8
-
     if ($versionsDir) {
         # 列出除當前實例外的所有版本資料夾
         $currentFull = [System.IO.Path]::GetFullPath($CURRENT_VER_DIR).TrimEnd('\')
@@ -1001,6 +1023,7 @@ if (-not $hasLastRun) {
                 if (Test-Path (Join-Path $dir.FullName "options.txt")) { $tags += "options.txt" }
                 if ((Test-Path (Join-Path $dir.FullName "config\iris.properties")) -or
                     (Test-Path (Join-Path $dir.FullName "optionsshaders.txt"))) { $tags += $T.ShaderTag }
+                if (Test-Path (Join-Path $dir.FullName "saves")) { $tags += $T.SavesTag }
                 $tagText = if ($tags.Count -gt 0) { " [" + ($tags -join ", ") + "]" } else { "" }
                 $menuItems += "$($dir.Name)$tagText"
             }
@@ -1028,9 +1051,9 @@ if (-not $hasLastRun) {
                     if (Test-Path $src) {
                         $dstParent = Split-Path -Path $dst -Parent
                         if (-not (Test-Path $dstParent)) {
-                            New-Item -ItemType Directory -Path $dstParent -Force | Out-Null
+                            New-Item -ItemType Directory -Path $dstParent -Force -ErrorAction Stop | Out-Null
                         }
-                        Copy-Item -Path $src -Destination $dst -Force
+                        Copy-Item -Path $src -Destination $dst -Force -ErrorAction Stop
                         $imported += $relPath
                     }
                 }
@@ -1038,16 +1061,45 @@ if (-not $hasLastRun) {
                 # 複製各光影包的個別設定檔（shaderpacks\*.txt）
                 $oldShaders = Join-Path $oldDir "shaderpacks"
                 if (Test-Path $oldShaders) {
-                    $shaderTxts = @(Get-ChildItem -Path $oldShaders -Filter "*.txt" -File -ErrorAction SilentlyContinue)
+                    $shaderTxts = @(Get-ChildItem -Path $oldShaders -Filter "*.txt" -File -ErrorAction Stop)
                     if ($shaderTxts.Count -gt 0) {
                         $dstShaders = Join-Path $CURRENT_VER_DIR "shaderpacks"
                         if (-not (Test-Path $dstShaders)) {
-                            New-Item -ItemType Directory -Path $dstShaders -Force | Out-Null
+                            New-Item -ItemType Directory -Path $dstShaders -Force -ErrorAction Stop | Out-Null
                         }
                         foreach ($f in $shaderTxts) {
-                            Copy-Item -Path $f.FullName -Destination (Join-Path $dstShaders $f.Name) -Force
+                            Copy-Item -Path $f.FullName -Destination (Join-Path $dstShaders $f.Name) -Force -ErrorAction Stop
                         }
                         $imported += ($T.ShaderCount -f $shaderTxts.Count)
+                    }
+                }
+
+                # 合併複製舊整合包的存檔，並以舊檔案覆蓋同名檔案
+                $oldSaves = Join-Path $oldDir "saves"
+                if (Test-Path $oldSaves) {
+                    $saveEntries = @(Get-ChildItem -LiteralPath $oldSaves -Force -ErrorAction Stop)
+                    if ($saveEntries.Count -gt 0) {
+                        $dstSaves = Join-Path $CURRENT_VER_DIR "saves"
+                        if (-not (Test-Path $dstSaves)) {
+                            New-Item -ItemType Directory -Path $dstSaves -Force -ErrorAction Stop | Out-Null
+                        }
+
+                        foreach ($saveEntry in @(Get-ChildItem -LiteralPath $oldSaves -Force -Recurse -ErrorAction Stop)) {
+                            $relativePath = $saveEntry.FullName.Substring($oldSaves.TrimEnd('\').Length).TrimStart('\')
+                            $dstPath = Join-Path $dstSaves $relativePath
+                            if ($saveEntry.PSIsContainer) {
+                                if (-not (Test-Path $dstPath)) {
+                                    New-Item -ItemType Directory -Path $dstPath -Force -ErrorAction Stop | Out-Null
+                                }
+                            } else {
+                                $dstParent = Split-Path -Path $dstPath -Parent
+                                if (-not (Test-Path $dstParent)) {
+                                    New-Item -ItemType Directory -Path $dstParent -Force -ErrorAction Stop | Out-Null
+                                }
+                                Copy-Item -LiteralPath $saveEntry.FullName -Destination $dstPath -Force -ErrorAction Stop
+                            }
+                        }
+                        $imported += ($T.SavesCount -f $saveEntries.Count)
                     }
                 }
 
@@ -1065,9 +1117,40 @@ if (-not $hasLastRun) {
                     Write-ConsoleAt -X 3 -Y $resultY -Text $T.ImportNone -ForegroundColor ([ConsoleColor]::Yellow)
                 }
                 Start-Sleep -Seconds 2
+
+                if ($imported.Count -gt 0) {
+                    $deleteChoice = Show-Menu `
+                        -Title $T.DeleteTitle `
+                        -Subtitle $T.DeleteSub `
+                        -Items @($T.DeleteYes, $T.DeleteNo) `
+                        -Hint $T.Hint
+
+                    if ($deleteChoice -eq 0) {
+                        try {
+                            Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction Stop
+                            [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory(
+                                $oldDir,
+                                [Microsoft.VisualBasic.FileIO.UIOption]::OnlyErrorDialogs,
+                                [Microsoft.VisualBasic.FileIO.RecycleOption]::SendToRecycleBin
+                            )
+                            $deleteMessage = $T.DeleteDone
+                            $deleteColor = [ConsoleColor]::DarkYellow
+                        } catch {
+                            $deleteMessage = $T.DeleteFailed -f $_.Exception.Message
+                            $deleteColor = [ConsoleColor]::Red
+                        }
+
+                        $deleteLayout = Show-Header -Title $T.DeleteTitle -Subtitle $candidates[$choice - 1].Name
+                        $deleteY = [Math]::Min($deleteLayout.MenuY, $deleteLayout.Height - 2)
+                        Write-ConsoleAt -X 3 -Y $deleteY -Text $deleteMessage -ForegroundColor $deleteColor
+                        Start-Sleep -Seconds 2
+                    }
+                }
             }
         }
     }
+
+    [DateTimeOffset]::UtcNow.ToString("o") | Set-Content $LAST_RUN_FILE -Encoding UTF8
 
     if (-not $TEST_MODE) {
         exit 0
