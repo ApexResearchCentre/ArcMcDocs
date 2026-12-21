@@ -13,8 +13,8 @@ hide:
 
     查看最新版本與下載檔案。<br>
 
-    [ :fontawesome-brands-github: GitHub Releases ](https://github.com/ApexResearchCentre/ArcMinecraft/releases/latest){ .md-button }
-    [ :fontawesome-brands-github: Arc Cloud ](./assets/mcpack/arc-latest.zip){ .md-button }
+    [ :fontawesome-brands-github: GitHub Releases ](https://github.com/ApexResearchCentre/ArcMinecraft/releases/latest){ .md-button .md-button--primary }
+    [ :material-cloud-download: Arc Cloud ](./assets/mcpack/arc-latest.zip){ .md-button }
 
 
 </div>
