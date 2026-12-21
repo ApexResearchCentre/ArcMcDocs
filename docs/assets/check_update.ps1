@@ -1107,7 +1107,7 @@ if ($TEST_MODE) {
     }
 }
 
-# 有更新時顯示升級選單，選擇「立即前往下載」才更新 .last_check 並開啟瀏覽器
+# 有更新時顯示升級選單，選擇「立即前往下載」會開啟瀏覽器
 if ($hasUpdate) {
     $sub = ($T.UpdateVer -f $tag) + "`n  " + ($T.UpdateTime -f $localDt)
     $updChoice = Show-Menu `
@@ -1117,9 +1117,6 @@ if ($hasUpdate) {
         -Hint $T.Hint
 
     if ($updChoice -eq 0) {
-        if (-not $TEST_MODE) {
-            [DateTimeOffset]::UtcNow.ToString("o") | Set-Content $LAST_RUN_FILE -Encoding UTF8
-        }
         Start-Process $openUrl
 
         $waitMsg = switch ($langCode) {
