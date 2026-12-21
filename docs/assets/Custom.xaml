@@ -5,10 +5,10 @@
 
 <local:MyCard Title="ARC Community Server" Margin="0,0,0,15" CanSwap="False" IsSwapped="False">
     <StackPanel Margin="25,40,23,15">
-        <local:MyHint Margin="0,3,0,3" Theme="Blue"
+        <local:MyHint Margin="0,0,0,3" Theme="Blue"
                     Text="当前为试运行阶段。" />
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
-                    Text="ARC Community Server 正运行！&#xA;这里曾被称为：余烬回响、水族馆的避世之地、以及......&#xA;默认线路可能不适用于部分地区的用户，可联系左纵离获取备用国际线路。&#xA;请使用正版登录，单击主标题游玩。&#xA;&#xA;" />
+                    Text="ARC SMP 正运行！&#xA;这里曾被称为：余烬回响、水族馆的避世之地、以及......&#xA;默認提供三地的高速綫路！&#xA;请使用正版登录。&#xA;&#xA;" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
@@ -20,9 +20,7 @@
                     <local:MyButton Grid.Column="1" Margin="0,0,10,0" Height="35"
                                 Text="卫星地图" EventType="打开网页" EventData="https://aoi.arc.ac.cn/map" ToolTip="时间群友()" />
                 </Grid>
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,2"
-                    Text=" " />
-        <local:MyButton Grid.Column="0" Margin="0,0,10,0" Height="35" ColorType="Red"
+        <local:MyButton Grid.Column="0" Margin="0,4,10,0" Height="35" ColorType="Red"
                     Text="支持和捐赠" EventType="打开网页" EventData="https://mc.arc.ac.cn/support-us/" />
     </StackPanel>
 </local:MyCard>
@@ -30,7 +28,7 @@
 <local:MyCard Title="致谢" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
     <StackPanel Margin="25,40,23,15">
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
-                    Text="感谢水族馆和麥當勞隨心配全体成员的支持。&#xA;&#xA;以及&#xA;&#xA;Lucifer、水母、MorieGakki、衍光、墨翼、阿六的助力。"/>
+                    Text="感谢水族馆和麥當勞隨心配全体成员的支持。&#xA;&#xA;以及 &#xA;&#xA; Weiqi_wq、Lucifer、MorieGakki、水母、阿六的慷慨助力。"/>
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" HorizontalAlignment="Right"
                     Text="&#xA;左纵离"/>
     </StackPanel>
