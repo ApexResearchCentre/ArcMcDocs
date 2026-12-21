@@ -7,7 +7,7 @@
     <StackPanel Margin="25,40,23,15">
         <local:MyHint Margin="0,0,0,3" Theme="Blue"
                     Text="当前为试运行阶段。" />
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,0"
                     Text="ARC SMP 正运行！&#xA;这里曾被称为：余烬回响、水族馆的避世之地、以及......&#xA;默認提供三地的高速綫路！&#xA;请使用正版登录。&#xA;&#xA;" />
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -20,7 +20,7 @@
                     <local:MyButton Grid.Column="1" Margin="0,0,10,0" Height="35"
                                 Text="卫星地图" EventType="打开网页" EventData="https://aoi.arc.ac.cn/map" ToolTip="时间群友()" />
                 </Grid>
-        <local:MyButton Grid.Column="0" Margin="0,4,10,0" Height="35" ColorType="Red"
+        <local:MyButton Grid.Column="0" Margin="0,8,10,0" Height="35" ColorType="Red"
                     Text="支持和捐赠" EventType="打开网页" EventData="https://mc.arc.ac.cn/support-us/" />
     </StackPanel>
 </local:MyCard>
