@@ -12,6 +12,7 @@ hide:
     ---
 
     查看最新版本與下載檔案。<br>
+    初次下載/全新安裝請下載`.zip`檔案，更新請下載`.mrpack`檔案拖入啓動器。<br>
 
     [ :fontawesome-brands-github: GitHub Releases ](https://github.com/ApexResearchCentre/ArcMinecraft/releases/latest){ .md-button .md-button--primary }
     &emsp;
@@ -20,7 +21,7 @@ hide:
 
 </div>
 
-### 其他操作系統
+### 其他選擇
 
 :material-android: Android / :material-linux: Linux / :material-apple: MacOS 仍可自行使用兼容的啓動器游玩 ARC Minecraft。
 
