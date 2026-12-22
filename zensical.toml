@@ -21,7 +21,7 @@ extra_css = ["stylesheets/extra.css"]
 # variant = "classic"
 custom_dir = "overrides"
 logo = "assets/logo.svg"
-# favicon = "images/favicon.png"
+favicon = "assets/logo.svg"
 language = "en"
 features = [
   "announce.dismiss",
