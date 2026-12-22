@@ -50,6 +50,8 @@ $I18N = @{
         SavesTag     = "存档"
         ImportDone   = "导入完成："
         ImportNone   = "所选文件夹中未找到可导入的设置文件。"
+        ResourcePackErrorTitle = "无法固定资源包顺序"
+        ResourcePackError = "写入 options.txt 失败，已中止启动：{0}"
         ShaderCount  = "shaderpacks\*.txt（共 {0} 个光影设置）"
         SavesCount   = "存档（共 {0} 项）"
         DeleteTitle  = "迁移完成：是否将旧整合包移至回收站？"
@@ -74,6 +76,8 @@ $I18N = @{
         SavesTag     = "存檔"
         ImportDone   = "匯入完成："
         ImportNone   = "所選資料夾中未找到可匯入的設定檔。"
+        ResourcePackErrorTitle = "無法固定資源包順序"
+        ResourcePackError = "寫入 options.txt 失敗，已中止啟動：{0}"
         ShaderCount  = "shaderpacks\*.txt（共 {0} 個光影設定）"
         SavesCount   = "存檔（共 {0} 項）"
         DeleteTitle  = "遷移完成：是否將舊整合包移至回收筒？"
@@ -98,6 +102,8 @@ $I18N = @{
         SavesTag     = "Saves"
         ImportDone   = "Imported:"
         ImportNone   = "No settings files found in the selected folder."
+        ResourcePackErrorTitle = "Could Not Set Resource Pack Order"
+        ResourcePackError = "Failed to update options.txt. Launch was stopped: {0}"
         ShaderCount  = "shaderpacks\*.txt ({0} shader configs)"
         SavesCount   = "Saves ({0} items)"
         DeleteTitle  = "Migration complete: Move the old modpack to the Recycle Bin?"
@@ -997,6 +1003,76 @@ if (-not $langCode -or $TEST_MODE) {
 
 $T = $I18N[$langCode]
 
+# 每次啟動前強制固定 options.txt 的資源包順序
+function Set-ResourcePackOrder {
+    $optionsPath = Join-Path $CURRENT_VER_DIR "options.txt"
+    $resourcePackLine = 'resourcePacks:["serilum_mod_translations","vanilla","mod_resources","moonlight:merged_pack","generated/fragmentum_layer","mod/punchy:resourcepacks/punchy","file/Stay_True_1.21.zip","file/xali\u0027s potion v1.2.0.zip","scholar:colored_books","scholar:chiseled_bookshelf_colored_books","mod/subtle_effects:resourcepacks/biome_color_water_particles","file/RAYs_3D_Ladders_v2.5.zip","file/EvenBetterEnchants_v2_r1.zip","file/Better+Lanterns+v1.2(mc-1.21).zip","continuity:default","continuity:glass_pane_culling_fix","file/Create_Ultra_2.8.zip","file/CozyUI+_v1.11.zip","file/FreshAnimations_v1.11.2_1.20+.zip","file/FA+All_Extensions-v1.10.2.zip","file/FA+Player-v1.1.zip","file/arc-resource.zip","fabric"]'
+
+    try {
+        if (Test-Path -LiteralPath $optionsPath -PathType Leaf) {
+            $content = [System.IO.File]::ReadAllText($optionsPath)
+        } else {
+            $content = ""
+        }
+
+        # 保留原檔案的換行格式與其他設定，只替換 resourcePacks 行。
+        if ($content.Contains("`r`n")) {
+            $newline = "`r`n"
+        } elseif ($content.Contains("`n")) {
+            $newline = "`n"
+        } elseif ($content.Contains("`r")) {
+            $newline = "`r"
+        } else {
+            $newline = [System.Environment]::NewLine
+        }
+
+        $hasTrailingNewline = $content.EndsWith("`n") -or $content.EndsWith("`r")
+        if ([string]::IsNullOrEmpty($content)) {
+            $lines = @()
+        } else {
+            $lines = [regex]::Split($content, "\r\n|\n|\r")
+        }
+
+        $resultLines = New-Object 'System.Collections.Generic.List[string]'
+        $resourcePackInserted = $false
+
+        foreach ($line in $lines) {
+            if ($line -match '^resourcePacks:') {
+                if (-not $resourcePackInserted) {
+                    $resultLines.Add($resourcePackLine)
+                    $resourcePackInserted = $true
+                }
+                continue
+            }
+            $resultLines.Add($line)
+        }
+
+        # 舊 options.txt 沒有 resourcePacks 行時，新增在檔案末尾。
+        if (-not $resourcePackInserted) {
+            if ($hasTrailingNewline -and $resultLines.Count -gt 0 -and $resultLines[$resultLines.Count - 1] -eq "") {
+                $resultLines.Insert($resultLines.Count - 1, $resourcePackLine)
+            } else {
+                $resultLines.Add($resourcePackLine)
+            }
+        }
+
+        $newContent = [string]::Join($newline, $resultLines.ToArray())
+        # 使用 UTF-8 無 BOM，避免改變 Minecraft options.txt 的文字格式。
+        [System.IO.File]::WriteAllText($optionsPath, $newContent, [System.Text.UTF8Encoding]::new($false))
+    } catch {
+        $detail = $_.Exception.Message
+        try {
+            $errorLayout = Show-Header -Title $T.ResourcePackErrorTitle -Subtitle $optionsPath
+            $errorY = [Math]::Min($errorLayout.MenuY, $errorLayout.Height - 2)
+            Write-ConsoleAt -X 3 -Y $errorY -Text ($T.ResourcePackError -f $detail) -ForegroundColor ([ConsoleColor]::Red)
+            try { [Console]::ReadKey($true) | Out-Null } catch { Read-Host | Out-Null }
+        } catch {
+            Write-Error ($T.ResourcePackError -f $detail)
+        }
+        exit 1
+    }
+}
+
 # 讀取上次檢查更新時間（UTC）
 $hasLastRun = Test-Path $LAST_RUN_FILE
 if ($hasLastRun) {
@@ -1176,9 +1252,14 @@ if (-not $hasLastRun) {
     [DateTimeOffset]::UtcNow.ToString("o") | Set-Content $LAST_RUN_FILE -Encoding UTF8
 
     if (-not $TEST_MODE) {
+        # 首次啟動流程會提前結束，因此必須在此先套用資源包順序。
+        Set-ResourcePackOrder
         exit 0
     }
 }
+
+# 非首次啟動也會在更新檢查之前套用，確保網路或更新分支不影響設定。
+Set-ResourcePackOrder
 
 # 檢查 GitHub 最新 Release 是否有更新（測試模式直接模擬有新版）
 $hasUpdate = $false
