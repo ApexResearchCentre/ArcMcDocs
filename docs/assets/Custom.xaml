@@ -8,7 +8,7 @@
         <local:MyHint Margin="0,0,0,3" Theme="Blue"
                     Text="当前为试运行阶段。" />
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,0"
-                    Text="ARC SMP 正运行！&#xA;这里曾被称为：余烬回响、水族馆的避世之地、以及......&#xA;默認提供三地的高速綫路！&#xA;请使用正版登录。&#xA;&#xA;" />
+                    Text="ARC SMP 正运行！&#xA;这里曾被称为：余烬回响、水族馆的避世之地、以及......&#xA;默認提供三地的高速綫路！&#xA;请使用正版登录。&#xA;" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
@@ -28,7 +28,7 @@
 <local:MyCard Title="致谢" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
     <StackPanel Margin="25,40,23,15">
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
-                    Text="感谢水族馆和麥當勞隨心配全体成员的支持。&#xA;&#xA;以及 &#xA;&#xA; Weiqi_wq、Lucifer、MorieGakki、水母、阿六的慷慨助力。"/>
+                    Text="感谢水族馆和麥當勞隨心配全体成员的支持。&#xA;&#xA;以及 &#xA;&#xA;Weiqi_wq、Lucifer、MorieGakki、水母、阿六的慷慨助力。"/>
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" HorizontalAlignment="Right"
                     Text="&#xA;左纵离"/>
     </StackPanel>
