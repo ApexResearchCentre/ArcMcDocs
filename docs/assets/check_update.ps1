@@ -1023,7 +1023,10 @@ if (-not $hasLastRun) {
                 if (Test-Path (Join-Path $dir.FullName "options.txt")) { $tags += "options.txt" }
                 if ((Test-Path (Join-Path $dir.FullName "config\iris.properties")) -or
                     (Test-Path (Join-Path $dir.FullName "optionsshaders.txt"))) { $tags += $T.ShaderTag }
-                if (Test-Path (Join-Path $dir.FullName "saves")) { $tags += $T.SavesTag }
+                if ((Test-Path (Join-Path $dir.FullName "saves") -PathType Container) -or
+                    (Test-Path (Join-Path $dir.FullName ".voxy\saves") -PathType Container)) {
+                    $tags += $T.SavesTag
+                }
                 $tagText = if ($tags.Count -gt 0) { " [" + ($tags -join ", ") + "]" } else { "" }
                 $menuItems += "$($dir.Name)$tagText"
             }
@@ -1074,33 +1077,53 @@ if (-not $hasLastRun) {
                     }
                 }
 
-                # 合併複製舊整合包的存檔，並以舊檔案覆蓋同名檔案
-                $oldSaves = Join-Path $oldDir "saves"
-                if (Test-Path $oldSaves) {
-                    $saveEntries = @(Get-ChildItem -LiteralPath $oldSaves -Force -ErrorAction Stop)
-                    if ($saveEntries.Count -gt 0) {
-                        $dstSaves = Join-Path $CURRENT_VER_DIR "saves"
-                        if (-not (Test-Path $dstSaves)) {
-                            New-Item -ItemType Directory -Path $dstSaves -Force -ErrorAction Stop | Out-Null
-                        }
+                # 遞迴合併舊整合包的 Minecraft / Voxy 存檔
+                # 同名文件以舊整合包的版本覆蓋，不刪除新整合包中多出的文件
+                $savePaths = @(
+                    "saves",
+                    ".voxy\saves"
+                )
 
-                        foreach ($saveEntry in @(Get-ChildItem -LiteralPath $oldSaves -Force -Recurse -ErrorAction Stop)) {
-                            $relativePath = $saveEntry.FullName.Substring($oldSaves.TrimEnd('\').Length).TrimStart('\')
-                            $dstPath = Join-Path $dstSaves $relativePath
-                            if ($saveEntry.PSIsContainer) {
-                                if (-not (Test-Path $dstPath)) {
-                                    New-Item -ItemType Directory -Path $dstPath -Force -ErrorAction Stop | Out-Null
-                                }
-                            } else {
-                                $dstParent = Split-Path -Path $dstPath -Parent
-                                if (-not (Test-Path $dstParent)) {
-                                    New-Item -ItemType Directory -Path $dstParent -Force -ErrorAction Stop | Out-Null
-                                }
-                                Copy-Item -LiteralPath $saveEntry.FullName -Destination $dstPath -Force -ErrorAction Stop
-                            }
-                        }
-                        $imported += ($T.SavesCount -f $saveEntries.Count)
+                foreach ($saveRelPath in $savePaths) {
+                    $oldSaves = Join-Path $oldDir $saveRelPath
+
+                    if (-not (Test-Path -LiteralPath $oldSaves -PathType Container)) {
+                        continue
                     }
+
+                    $saveEntries = @(Get-ChildItem -LiteralPath $oldSaves -Force -ErrorAction Stop)
+
+                    if ($saveEntries.Count -eq 0) {
+                        continue
+                    }
+
+                    $dstSaves = Join-Path $CURRENT_VER_DIR $saveRelPath
+
+                    if (-not (Test-Path -LiteralPath $dstSaves -PathType Container)) {
+                        New-Item -ItemType Directory -Path $dstSaves -Force -ErrorAction Stop | Out-Null
+                    }
+
+                    foreach ($saveEntry in @(Get-ChildItem -LiteralPath $oldSaves -Force -Recurse -ErrorAction Stop)) {
+                        $relativePath = $saveEntry.FullName.Substring($oldSaves.TrimEnd('\').Length).TrimStart('\')
+                        $dstPath = Join-Path $dstSaves $relativePath
+
+                        if ($saveEntry.PSIsContainer) {
+                            if (-not (Test-Path -LiteralPath $dstPath -PathType Container)) {
+                                New-Item -ItemType Directory -Path $dstPath -Force -ErrorAction Stop | Out-Null
+                            }
+                        } else {
+                            $dstParent = Split-Path -Path $dstPath -Parent
+
+                            if (-not (Test-Path -LiteralPath $dstParent -PathType Container)) {
+                                New-Item -ItemType Directory -Path $dstParent -Force -ErrorAction Stop | Out-Null
+                            }
+
+                            Copy-Item -LiteralPath $saveEntry.FullName `
+                                -Destination $dstPath -Force -ErrorAction Stop
+                        }
+                    }
+
+                    $imported += ("{0} ({1} items)" -f $saveRelPath, $saveEntries.Count)
                 }
 
                 # 顯示匯入結果摘要並停留 2 秒
