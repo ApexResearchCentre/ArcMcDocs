@@ -12,7 +12,8 @@ hide:
     ---
 
     查看最新版本與下載檔案。<br>
-    初次下載/全新安裝請下載`.zip`檔案，更新請下載`.mrpack`檔案拖入啓動器。<br>
+    初次下載/全新安裝請下載`.zip`檔案並解壓，請**不要**使用已有的啓動器，以免配置錯誤。<br>
+    版本更新請下載`.mrpack`檔案拖入啓動器。<br>
 
     [ :fontawesome-brands-github: GitHub Releases ](https://github.com/ApexResearchCentre/ArcMinecraft/releases/latest){ .md-button .md-button--primary }
     &emsp;
