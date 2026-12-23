@@ -1157,7 +1157,8 @@ if (-not $hasLastRun) {
                 # 同名文件以舊整合包的版本覆蓋，不刪除新整合包中多出的文件
                 $savePaths = @(
                     "saves",
-                    ".voxy\saves"
+                    ".voxy\saves",
+                    "diorama"
                 )
 
                 foreach ($saveRelPath in $savePaths) {
