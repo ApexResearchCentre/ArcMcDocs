@@ -20,7 +20,7 @@
                     <local:MyButton Grid.Column="1" Margin="0,0,10,0" Height="35"
                                 Text="卫星地图" EventType="打开网页" EventData="https://aoi.arc.ac.cn/map" ToolTip="时间群友()" />
                 </Grid>
-        <local:MyButton Grid.Column="0" Margin="0,8,0,0" Height="35"
+        <local:MyButton Grid.Column="0" Margin="0,8,10,0" Height="35"
                     Text="伺服器状态" EventType="打开网页" EventData="https://status.arc.ac.cn" />
         <local:MyButton Grid.Column="0" Margin="0,8,10,0" Height="35" ColorType="Red"
                     Text="支持和捐赠" EventType="打开网页" EventData="https://mc.arc.ac.cn/support-us/" />
