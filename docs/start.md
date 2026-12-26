@@ -4,13 +4,34 @@ hide:
   - navigation
   - toc
 ---
+
 ## 歡迎
 
 ARC 目前處於内部測試階段，如果你有訪問權限，請參照 [下載頁面](./download.md) 下載最新版本的 ARC Minecraft。
 
-### 在綫
+### 服務状态
 
-<iframe src="https://status.arc.ac.cn/badge?theme=light" width="250" height="30" frameborder="0" scrolling="no" style="color-scheme: normal; opacity: 0.5"></iframe>
+<div class="grid cards" markdown>
+
+-   **Server**
+
+    ---
+
+    <a href="https://status.arc.ac.cn"><img src="https://incidents.betterstack.com/status-badges/v3/monitor/393kf.svg" alt="Better Stack Badge" style="width: 8em; height: auto;"></a>
+    
+-   **Infrastructure**
+
+    ---
+
+    <a href="https://status.arc.ac.cn"><img src="https://incidents.betterstack.com/status-badges/v3/monitor/393la.svg" alt="Better Stack Badge" style="width: 8em; height: auto;"></a>
+
+-   **Wiki**
+
+    ---
+
+    <a href="https://status.arc.ac.cn"><img src="https://incidents.betterstack.com/status-badges/v3/monitor/397yq.svg" alt="Better Stack Badge" style="width: 8em; height: auto;"></a>
+
+</div>
 
 ### 問題反饋
 
@@ -19,4 +40,5 @@ ARC 目前處於内部測試階段，如果你有訪問權限，請參照 [下�
 
 ### 公約
 
-0. 勿為​惡
+0. 保持善良
+1. 善待他人和公共資源
